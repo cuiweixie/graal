@@ -31,7 +31,6 @@ import org.graalvm.nativeimage.hosted.Feature;
 
 import com.oracle.svm.core.annotate.Substitute;
 import com.oracle.svm.core.annotate.TargetClass;
-import com.oracle.svm.shared.util.ReflectionUtil;
 
 final class GroovyIndyInterfaceFeature implements Feature {
 
@@ -49,7 +48,11 @@ final class GroovyIndyInterfaceFeature implements Feature {
             return false;
         }
         // Groovy 5 has the invalidateSwitchPoints method removed. Allow for it to not exist.
-        return ReflectionUtil.lookupMethod(true, indyInterfaceClass, "invalidateSwitchPoints") != null;
+        try {
+            return indyInterfaceClass.getDeclaredMethod("invalidateSwitchPoints") != null;
+        } catch (ReflectiveOperationException e) {
+            return false; // nothing to substitute
+        }
     }
 }
 
